@@ -460,13 +460,18 @@ export default {
         let lib = await db.getAll("library");
 				this.filteredData = [];
         for (let item of lib) {
-					if (typeof item.features === "undefined") continue;
+					// Some songs have no audio features (the features service doesn't know them),
+					// and Spotify is removing popularity. A missing value matches only while its
+					// slider is left at the full range.
+					const features = item.features || {};
+					const tempo = features.tempo == null ? null : Math.round(features.tempo);
           if (
 						this.genreChecker(item.genres, this.genreFilters) &&
-						this.featureChecker(Math.round(item.features.tempo), this.bpmFilter) && this.featureChecker(item.features.energy, this.energyFilter) &&
-						this.featureChecker(item.popularity, this.popularityFilter) &&
-						this.featureChecker(item.features.danceability, this.danceabilityFilter) &&
-						this.featureChecker(item.features.valence, this.valenceFilter)
+						this.featureChecker(tempo, this.bpmFilter, [0, this.maxBPM]) &&
+						this.featureChecker(features.energy, this.energyFilter, [0, 1]) &&
+						this.featureChecker(item.popularity, this.popularityFilter, [0, 100]) &&
+						this.featureChecker(features.danceability, this.danceabilityFilter, [0, 1]) &&
+						this.featureChecker(features.valence, this.valenceFilter, [0, 1])
 						) {
 						
 						let artists = item.artists.reduce((str, artist)=> {return str += `${artist.name}, `}, "");
@@ -476,11 +481,11 @@ export default {
                 id: item.id, 
                 name: item.name, 
                 artist: artists,
-								bpm: item.features.tempo, 
-								energy: item.features.energy,
+								bpm: features.tempo, 
+								energy: features.energy,
 								popularity: item.popularity,
-								danceability: item.features.danceability, 
-								valence: item.features.valence,
+								danceability: features.danceability, 
+								valence: features.valence,
                 preview_url: item.preview_url,
                 isPreview: false 
               })
@@ -500,7 +505,8 @@ export default {
 				}
 			})
     },
-    featureChecker(a,filter) {
+    featureChecker(a, filter, fullRange) {
+      if (a == null) return filter[0] <= fullRange[0] && filter[1] >= fullRange[1];
       return (a >= filter[0] && a <= filter[1]);
     },
     genreChecker(genres, genreFilters) {
