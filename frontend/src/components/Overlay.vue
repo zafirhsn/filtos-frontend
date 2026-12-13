@@ -1,58 +1,47 @@
 <template>
-  <v-container fluid id="root-container"
-  >
-    <v-row class="justify-center">
-      <v-col align="center" sm=10 md=8 lg=6>
-        <v-overlay 
-          :value="overlay"
+  <v-container fluid id="root-container">
+    <v-overlay
+      v-model="overlay"
+      persistent
+      class="align-center justify-center"
+    >
+      <v-card
+        color="#fff"
+        rounded
+        max-width="450px"
+        class="mx-4"
+      >
+        <v-toolbar
+          :color=css.dark
+          height="40"
+          flat
         >
+          <v-spacer></v-spacer>
 
-          <v-row class="justify-center">
-            <v-col sm=8 md=6 lg=4>
-              <v-card 
-                color="#fff"
-                rounded
-              >
-                <v-app-bar
-                  :color=css.dark
-                  height="40px"
-                  flat
+          <v-btn
+            icon
+            @click="closeOverlay()"
+          ><v-icon>
+            mdi-close-circle
+            </v-icon>
+          </v-btn>
+        </v-toolbar>
 
-                >
-                <v-spacer></v-spacer>
+        <v-card-text>
+          <span class="text-black" id="copy">More songs incoming! We were able to grab <strong>2,500</strong> of your songs, but still have a few more to load. Enjoy the app while we load the rest in the background.</span>
+        </v-card-text>
 
-                <v-btn
-                  icon
-                  medium
-                  @click="closeOverlay()"
-                ><v-icon>
-                  mdi-close-circle
-                  </v-icon>
-                </v-btn>
-                </v-app-bar>
-                <v-card-subtitle
-                  
-                >
-                  <span class="black--text" id="copy">More songs incoming! We were able to grab <strong>2,500</strong> of your songs, but still have a few more to load. Enjoy the app while we load the rest in the background.</span>
-                </v-card-subtitle>
-
-                <v-card-actions class="justify-center"> 
-                  <v-btn
-                    color="success"
-                    medium
-                    depressed
-                    @click="closeOverlay()"
-                  >
-                  Ok
-                  </v-btn>
-
-                </v-card-actions>
-              </v-card>
-            </v-col>
-          </v-row>
-        </v-overlay>
-      </v-col>
-    </v-row>
+        <v-card-actions class="justify-center">
+          <v-btn
+            color="success"
+            variant="flat"
+            @click="closeOverlay()"
+          >
+          Ok
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-overlay>
   </v-container>
 </template>
 
