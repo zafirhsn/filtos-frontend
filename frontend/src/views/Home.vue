@@ -490,7 +490,7 @@ export default {
       update().then(()=>{
 				this.disabled = false;
 			}).catch(e => {
-				Bugsnag.notify(e);
+				console.error(e);
 				this.error = true;
 				if (e.status === 429) {
 					this.errorMessage = "Looks like we're busy right now, please try again later!"
@@ -743,7 +743,7 @@ export default {
 		}
 
 		setup().then().catch(e => {
-			Bugsnag.notify(e);
+			console.error(e);
 			this.error = true;
 			if (e.status === 429) {
 				this.errorMessage = "Looks like we're busy right now, please try again later!"
