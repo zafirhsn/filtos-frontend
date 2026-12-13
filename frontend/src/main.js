@@ -3,14 +3,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import vuetify from './plugins/vuetify';
 import { routes } from './routes';
-import Bugsnag from '@bugsnag/js';
-import BugsnagPluginVue from '@bugsnag/plugin-vue';
-
-Bugsnag.start({
-  apiKey: "5b9fda594cdcd91241a901fb6870b9e1",
-  plugins: [new BugsnagPluginVue()]
-})
-window.Bugsnag = Bugsnag;
 
 const router = createRouter({
   history: createWebHistory(),
@@ -41,7 +33,6 @@ app.mixin({
   }
 })
 
-app.use(Bugsnag.getPlugin('vue'));
 app.use(vuetify);
 app.use(router);
 app.mount('#app');

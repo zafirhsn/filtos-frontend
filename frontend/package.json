@@ -14,8 +14,6 @@
     "node": ">=20.19"
   },
   "dependencies": {
-    "@bugsnag/js": "^9.1.0",
-    "@bugsnag/plugin-vue": "^9.1.0",
     "@mdi/font": "^7.4.47",
     "idb": "^5.0.4",
     "vue": "^3.5.47",
