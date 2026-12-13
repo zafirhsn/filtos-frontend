@@ -25,7 +25,7 @@ export const routes = [
   { path: '/home', name: 'home', component: () => import('./views/Home.vue'),
     meta: {
       title: "Filtos | Home",
-      description: "Filter songs based on genre, energy, danceability, popularity, and more. Select songs to save to a playlist and enjoy."
+      description: "Filter songs based on genre, BPM, energy, danceability, and more. Select songs to save to a playlist and enjoy."
     },
     beforeEnter(to, from, next) {
       const getQueryParams = (url) => {

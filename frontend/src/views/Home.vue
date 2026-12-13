@@ -181,27 +181,6 @@
 							</v-col>
 						</v-row>
 
-						<!-- Popularity Filter -->
-							<v-row class="justify-center mb-5">
-								<v-col>
-									<v-range-slider 
-										v-model="popularityFilter" 
-										label="Popularity" 
-										min="0" 
-										max="100" 
-										thumb-label="always" 
-										:color=css.main
-										track-color= "#85219650"
-										:thumb-color=css.main
-										step=25
-										show-ticks="always"
-										tick-size="4"
-										:ticks="tickMap(100)"
-										:disabled="disabled"> 
-									</v-range-slider>
-								</v-col>
-							</v-row>
-
 						<!-- Danceability Filter -->
 							<v-row class="justify-center mb-5">
 								<v-col>
@@ -373,7 +352,6 @@ export default {
       genreFilters: [],
       bpmFilter: [0,0],
 			energyFilter: [0,1],
-			popularityFilter: [0,100],
 			danceabilityFilter: [0,1],
 			valenceFilter: [0,1],
       filteredData: [],
@@ -386,7 +364,6 @@ export default {
         { title: "Artist", sortable: true, key: "artist"},
         { title: "BPM", sortable: true, key: "bpm"},
 				{ title: "Energy", sortable: true, key: "energy"},
-				{ title: "Popularity", sortable: true, key: "popularity"},
 				{ title: "Danceability", sortable: true, key: "danceability"},
 				{ title: "Valence", sortable: true, key: "valence"}
       ],
@@ -463,15 +440,13 @@ export default {
 				this.filteredData = [];
         for (let item of lib) {
 					// Some songs have no audio features (the features service doesn't know them),
-					// and Spotify is removing popularity. A missing value matches only while its
-					// slider is left at the full range.
+					// and a missing value matches only while its slider is left at the full range.
 					const features = item.features || {};
 					const tempo = features.tempo == null ? null : Math.round(features.tempo);
           if (
 						this.genreChecker(item.genres, this.genreFilters) &&
 						this.featureChecker(tempo, this.bpmFilter, [0, this.maxBPM]) &&
 						this.featureChecker(features.energy, this.energyFilter, [0, 1]) &&
-						this.featureChecker(item.popularity, this.popularityFilter, [0, 100]) &&
 						this.featureChecker(features.danceability, this.danceabilityFilter, [0, 1]) &&
 						this.featureChecker(features.valence, this.valenceFilter, [0, 1])
 						) {
@@ -485,7 +460,6 @@ export default {
                 artist: artists,
 								bpm: features.tempo, 
 								energy: features.energy,
-								popularity: item.popularity,
 								danceability: features.danceability, 
 								valence: features.valence,
                 preview_url: item.preview_url,
