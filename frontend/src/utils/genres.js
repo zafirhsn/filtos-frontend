@@ -72,8 +72,11 @@ export function groupGenres(genres) {
     groups.get(main).push(genre);
   }
   const mains = [...groups.keys()].sort((a, b) => (a === OTHER) - (b === OTHER) || a.localeCompare(b));
+  // Each heading gets a value no genre can have. Vuetify keys list rows by value, and a
+  // heading's value would otherwise be its title, so a heading like "Classical" and the
+  // genre "Classical" would share a key and the list would repeat rows as it scrolls.
   return mains.flatMap((main) => [
-    { type: "subheader", title: main },
+    { type: "subheader", title: main, value: `heading:${main}` },
     ...groups.get(main).sort((a, b) => a.localeCompare(b)),
   ]);
 }

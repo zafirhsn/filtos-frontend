@@ -110,10 +110,12 @@
 						<!-- Genre Filter -->
 						<v-row class="justify-center"> 
 							<v-col sm="10">
+								<!-- The list's z-index (1003) keeps it under the nav bar (1004) when the page scrolls -->
 								<v-autocomplete 
 									v-model="genreFilters" 
 									label="Genres"
 									:items="genreItems" 
+									:menu-props="{ zIndex: 1003 }"
 									chips 
 									closable-chips 
 									multiple 
