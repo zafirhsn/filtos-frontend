@@ -113,7 +113,7 @@
 								<v-autocomplete 
 									v-model="genreFilters" 
 									label="Genres"
-									:items="genres" 
+									:items="genreItems" 
 									chips 
 									closable-chips 
 									multiple 
@@ -352,6 +352,7 @@ import setupIDB from '../mixins/setupIDB';
 import integrate from '../mixins/integrate';
 import {timeout, extractOffset} from '../utils';
 import http from '../utils/http';
+import { groupGenres } from '../utils/genres';
 import { defineAsyncComponent } from 'vue';
 
 export default {
@@ -549,6 +550,10 @@ export default {
 		}
   },
   computed: {
+    // The genre list, with each genre under a main-genre heading
+    genreItems() {
+      return groupGenres(this.genres);
+    },
   },
   beforeCreate() {
 
@@ -655,19 +660,18 @@ export default {
 					this.restProgress = ((data.total - tracksLeft) / data.total) * 100;
 
 
+					// Estimated progress while the rest loads. It stops at 99%: only the end of
+					// loading sets 100%, which shows the "All your songs are ready" alert.
 					let interval = setInterval(()=>{
-						this.restProgress += (progressInterval * 100);
+						this.restProgress = Math.min(this.restProgress + (progressInterval * 100), 99);
 						this.loadedTracks = Math.floor((this.restProgress/100) * this.totalTracks);
-						if (this.loadedTracks >= this.totalTracks) this.loadedTracks = this.totalTracks;
-						if (this.restProgress >= 100) {
-							clearInterval(interval)
-						}
 					}, 100)
 
 
 					// let splits = [split2, split3, split4, split5, split6];
 					// Get data in while loop
 					let counter = 0;
+					try {
 					while (next) {
 
 						// let res = splits[counter];
@@ -678,18 +682,21 @@ export default {
 
 						// Each time data comes back, integrate it with view and viewModel
 						this.disabled = true;
+						// integrate() returns every genre in the library so far, already sorted
 						let {genres, maxBPM} = await this.integrate(data);
-						this.genres.push(...genres);
-						this.genres.sort();
+						this.genres = genres;
 						this.maxBPM = maxBPM;
 						this.bpmFilter = [this.bpmFilter[0], maxBPM];
 						this.disabled = false;
 						next = res.next;
 						counter++;
-						if (!next) this.restProgress = 100;
 						// await timeout(15000);
 					}
+					} finally {
+						clearInterval(interval);
+					}
 					// After all data is done being integrated alert the user, and close linear progress
+					this.loadedTracks = this.totalTracks;
 					this.restProgress = 100;
 				}
 			}
