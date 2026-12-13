@@ -9,7 +9,7 @@
 
 			<v-progress-circular
 				size=250
-				:value=progress
+				:model-value=progress
 				width=25
 				:color=css.spotify
 			>
@@ -46,8 +46,8 @@
 								<v-sheet
 									height="100%"
 									class="d-flex align-center pa-4"
-									:color="colors[i] + ' lighten-5'"
-									tile
+									:color="colors[i] + '-lighten-5'"
+									rounded="0"
 								>
 									<v-row>
 										<v-col>
@@ -75,23 +75,23 @@
 
 
 			<v-row class="justify-center mb-10" v-if="rest">
-				<v-col align="center" sm="12" md="8" lg="6" v-if="this.restProgress !== 100">
+				<v-col align="center" sm="12" md="8" lg="6" v-if="restProgress !== 100">
 					<p>{{loadedTracks}} / {{totalTracks}} songs</p>
 					<v-progress-linear
 						height="20px"
-						:background-color=css.spotify
+						:bg-color=css.spotify
 						rounded
-						background-opacity="0.3"
+						bg-opacity="0.3"
 						:color=css.spotify
 						class="mt-5"
-						:value="restProgress"
+						:model-value="restProgress"
 					>
 					</v-progress-linear>
 				</v-col>
-				<v-col align="center" sm="12" md="8" lg="6" v-if="this.restProgress === 100">
+				<v-col align="center" sm="12" md="8" lg="6" v-if="restProgress === 100">
 					<v-alert
-						dismissible
-						border="left"
+						closable
+						border="start"
 						color="success"
 						type="success"
 					>
@@ -115,10 +115,10 @@
 									label="Genres"
 									:items="genres" 
 									chips 
-									deletable-chips 
+									closable-chips 
 									multiple 
-									outlined
-									background-color="white" 
+									variant="outlined"
+									bg-color="white" 
 									class="mt-5"
 									:disabled="disabled"
 									>
@@ -139,6 +139,7 @@
 									label="BPM" 
 									min="0" 
 									:max="maxBPM" 
+									step="1"
 									:color=css.main
 									track-color="#85219650"
 									:thumb-color=css.main
@@ -165,9 +166,9 @@
 									track-color= "#85219650"
 									:thumb-color=css.main
 									step=0.25
-									ticks="always"
+									show-ticks="always"
 									tick-size="4"
-									:tick-labels="tickLabels"
+									:ticks="tickMap(1)"
 									:disabled="disabled"> 
 
 								<!-- <template v-slot:thumb-label="{value}">
@@ -191,9 +192,9 @@
 										track-color= "#85219650"
 										:thumb-color=css.main
 										step=25
-										ticks="always"
+										show-ticks="always"
 										tick-size="4"
-										:tick-labels="tickLabels"
+										:ticks="tickMap(100)"
 										:disabled="disabled"> 
 									</v-range-slider>
 								</v-col>
@@ -212,9 +213,9 @@
 										track-color= "#85219650"
 										:thumb-color=css.main
 										step=0.25
-										ticks="always"
+										show-ticks="always"
 										tick-size="4"
-										:tick-labels="tickLabels"
+										:ticks="tickMap(1)"
 										:disabled="disabled"> 
 									</v-range-slider>
 								</v-col>
@@ -233,9 +234,9 @@
 										track-color= "#85219650"
 										:thumb-color=css.main
 										step=0.25
-										ticks="always"
+										show-ticks="always"
 										tick-size="4"
-										:tick-labels="tickLabels"
+										:ticks="tickMap(1)"
 										:disabled="disabled"> 
 									</v-range-slider>
 								</v-col>
@@ -247,10 +248,10 @@
 
 							<v-btn 
 								@click="applyFilters()" 
-								class="my-3 white--text" 
+								class="my-3 text-white" 
 								:color=css.main
-								depressed 
-								large
+								variant="flat"
+								size="large"
 								block>
 								Apply
 							</v-btn>
@@ -266,13 +267,13 @@
 							<v-card
 							
 							>
-								<v-card-title>
+								<v-card-title class="d-flex align-center flex-wrap">
 									Filtered Songs ({{filteredData.length}})
 									<v-spacer></v-spacer>
 
 									<v-text-field
 										v-model="search"
-										append-icon="mdi-magnify"
+										append-inner-icon="mdi-magnify"
 										label="Search"
 										single-line
 										hide-details
@@ -284,15 +285,17 @@
 								v-model="selected" 
 								:headers="headers" 
 								:items="filteredData" 
-								items-per-page="5" 
+								:items-per-page="5" 
+								item-value="id"
+								return-object
 								:search="search" 
 								show-select 
 								class="elevation-0">
 
-								<template v-slot:item.preview="{item}">
+								<template v-slot:[`item.preview`]="{item}">
 									<v-icon 
 										v-if="!item.isPreview" 
-										large 
+										size="large" 
 										:color=css.main 
 										@click="preview(item.id, $event)"
 									>mdi-play
@@ -348,22 +351,17 @@ import { openDB } from 'idb';
 import setupIDB from '../mixins/setupIDB';
 import integrate from '../mixins/integrate';
 import {timeout, extractOffset} from '../utils';
-import queryString from 'query-string';
+import http from '../utils/http';
+import { defineAsyncComponent } from 'vue';
 
 export default {
 	components: {
-		compHeader: () => import('../components/Header'),
-		compPlaylistSaver: () => import('../components/PlaylistSaver'),
-		compOverlay: () => import('../components/Overlay'),
-		compError: () => import('../components/Error')
+		compHeader: defineAsyncComponent(() => import('../components/Header.vue')),
+		compPlaylistSaver: defineAsyncComponent(() => import('../components/PlaylistSaver.vue')),
+		compOverlay: defineAsyncComponent(() => import('../components/Overlay.vue')),
+		compError: defineAsyncComponent(() => import('../components/Error.vue'))
 	},
 	mixins: [setupIDB, integrate],
-	metaInfo: {
-		title: "Filtos | Home",
-		meta: [
-			{ name: 'description', content: 'Filter songs based on genre, energy, danceability, popularity, and more. Select songs to save to a playlist and enjoy.'}
-		]
-	},
   data() { 
     return {
 			libLoaded: false,
@@ -380,14 +378,14 @@ export default {
       genres: [],
       disabled: true,
       headers: [
-        { text: "Preview", align: "start", sortable: false, value: "preview"},
-        { text: "Track", align: "start", sortable: true, value:"name" },
-        { text: "Artist", sortable: true, value:"artist"},
-        { text: "BPM", sortable: true, value:"bpm"},
-				{ text: "Energy", sortable: true, value: "energy"},
-				{ text: "Popularity", sortable: true, value: "popularity"},
-				{ text: "Danceability", sortable: true, value: "danceability"},
-				{ text: "Valence", sortable: true, value: "valence"}
+        { title: "Preview", align: "start", sortable: false, key: "preview"},
+        { title: "Track", align: "start", sortable: true, key: "name" },
+        { title: "Artist", sortable: true, key: "artist"},
+        { title: "BPM", sortable: true, key: "bpm"},
+				{ title: "Energy", sortable: true, key: "energy"},
+				{ title: "Popularity", sortable: true, key: "popularity"},
+				{ title: "Danceability", sortable: true, key: "danceability"},
+				{ title: "Valence", sortable: true, key: "valence"}
       ],
       selected: [],
       singleSelect: false,
@@ -420,6 +418,13 @@ export default {
     }
   },
   methods: {
+		// Tick labels for a slider from 0 to max (Vuetify 3 takes a value => label map)
+		tickMap(max) {
+			if (!this.tickLabels.length) return undefined;
+			let ticks = {};
+			this.tickLabels.forEach((label, i) => { ticks[max * i / (this.tickLabels.length - 1)] = label; });
+			return ticks;
+		},
 		resize() {
 			console.log(window.screen);
 		},
@@ -583,7 +588,7 @@ export default {
       }
 		
 			// let hashParams = getHashParams();
-			let queryParams = queryString.parse(location.search);
+			let queryParams = Object.fromEntries(new URLSearchParams(location.search));
 
 			// Check url for queryParams, if it exists, we will send it to backend in exchange for access_token 
 			if (Object.keys(queryParams).length && !parsedCookie["_session"]) {
@@ -603,14 +608,14 @@ export default {
 				// await timeout(15000);
 
 				// We get data and profile from request, along with session cookie
-				let res = await this.$http.get(`${process.env.VUE_APP_BACKEND_URL}/me?code=${queryParams.code}&state=${queryParams.state}`, {withCredentials: true});
+				let res = await http.get(`${import.meta.env.VUE_APP_BACKEND_URL}/me?code=${queryParams.code}&state=${queryParams.state}`);
 				res = res.body;
 
 				// Take profile data out from response
 				let profile = res.profile;
 				localStorage.setItem("profile", JSON.stringify(profile));
 				for (let key in profile) {
-					this.$set(this.profile, key, profile[key]);
+					this.profile[key] = profile[key];
 				}
 
 				// When data comes back, go to home, check to see if there are more songs to load
@@ -624,7 +629,7 @@ export default {
 					//console.log("No more songs to load next");
 					this.genres = genres; 
 					this.maxBPM = maxBPM;
-					this.$set(this.bpmFilter, 1, maxBPM);
+					this.bpmFilter = [this.bpmFilter[0], maxBPM];
 					this.disabled = false;
 					this.rest = false;
 					this.libLoaded = true;
@@ -637,7 +642,7 @@ export default {
 					let {genres, maxBPM} = await this.setupIDB(data);
 					this.genres = genres; 
 					this.maxBPM = maxBPM;
-					this.$set(this.bpmFilter, 1, maxBPM);
+					this.bpmFilter = [this.bpmFilter[0], maxBPM];
 					this.rest = true;
 					this.totalTracks = data.total;
 					this.loadedTracks = 2550;
@@ -667,8 +672,7 @@ export default {
 
 						// let res = splits[counter];
 						// let data = {total: res.total, items: res.items};
-						let res = await this.$http.post(`${process.env.VUE_APP_BACKEND_URL}/next`,
-						{next: next}, {withCredentials: true});
+						let res = await http.post(`${import.meta.env.VUE_APP_BACKEND_URL}/next`, {next: next});
 						res = res.body;
 						let data = res.data;
 
@@ -678,7 +682,7 @@ export default {
 						this.genres.push(...genres);
 						this.genres.sort();
 						this.maxBPM = maxBPM;
-						this.$set(this.bpmFilter, 1, maxBPM);
+						this.bpmFilter = [this.bpmFilter[0], maxBPM];
 						this.disabled = false;
 						next = res.next;
 						counter++;
@@ -720,19 +724,19 @@ export default {
 					//console.log("library store is populated, no need to populate")
 					this.genres = genres; 
 					this.maxBPM = maxBPM;
-					this.$set(this.bpmFilter, 1, maxBPM);
+					this.bpmFilter = [this.bpmFilter[0], maxBPM];
 					this.disabled = false;
 					
 					let profile = JSON.parse(localStorage.getItem("profile"));
 					this.profile = profile;
 					let selected = JSON.parse(localStorage.getItem("selected"));
-					this.selected = selected;
+					this.selected = selected || [];
 				}
 				// Else, clear localStorage and push index.vue
 				else {
 					localStorage.clear();
 					// TODO: Don't set cookie domain for dev env
-					document.cookie=`_session=;max-age=0;domain=${process.env.VUE_APP_COOKIE_DOMAIN}`
+					document.cookie=`_session=;max-age=0;domain=${import.meta.env.VUE_APP_COOKIE_DOMAIN}`
 					this.$router.push('/');
 				}
 			}

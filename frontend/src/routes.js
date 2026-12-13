@@ -1,9 +1,7 @@
 // import Index from './views/Index.vue';
 // import Home from './views/Home.vue';
-import queryString from 'query-string';
-
 export const routes = [
-  { path: '/', name: 'index', component: () => import('./views/Index.vue'),
+  { path: '/', name: 'index', component: () => import('./views/Index.vue'), meta: { title: "Filtos" },
     beforeEnter(to, from, next) {
       let cookies = document.cookie.split("; ");
       //console.log(cookies);
@@ -24,7 +22,11 @@ export const routes = [
     
     }
   },
-  { path: '/home', name: 'home', component: () => import('./views/Home.vue'), 
+  { path: '/home', name: 'home', component: () => import('./views/Home.vue'),
+    meta: {
+      title: "Filtos | Home",
+      description: "Filter songs based on genre, energy, danceability, popularity, and more. Select songs to save to a playlist and enjoy."
+    },
     beforeEnter(to, from, next) {
       const getQueryParams = (url) => {
         let queryParams = {};
@@ -67,7 +69,7 @@ export const routes = [
       }
     }
   },
-  { path: '*', component: () => import('./views/Index.vue'), 
+  { path: '/:pathMatch(.*)*', component: () => import('./views/Index.vue'), meta: { title: "Filtos" },
     beforeEnter(to, from, next) {
       let cookies = document.cookie.split("; ");
       //console.log(cookies);

@@ -1,8 +1,7 @@
 <template>
     <v-app-bar 
-      fixed 
-      elevate-on-scroll
-      height="82px" 
+      scroll-behavior="elevate"
+      height="82"
       :color=css.main
       class="mb-12"
       app
@@ -10,24 +9,19 @@
 
     <!-- // ^ AVATAR -->
     <v-avatar
-      
-      class="elevation-5"
+      class="elevation-5 ml-4"
+      :image="profile.images"
+      alt="Profile Pic"
     >
-      <img 
-        :src=profile.images
-        alt="Profile Pic"
-      >
-
     </v-avatar>
 
-    <span class="white--text ml-5 hidden-xs-only" id="display_name">{{profile.display_name}}</span>
+    <span class="text-white ml-5 d-none d-sm-inline" id="display_name">{{profile.display_name}}</span>
 
       <v-spacer></v-spacer>
     <v-btn
       id="logout-button"
-      medium
-      depressed
-      class="white--text"
+      variant="flat"
+      class="text-white"
       :color="css.main"
       :loading="loading"
       @click="logout()"
@@ -56,7 +50,7 @@ export default {
         this.loading = true;
         localStorage.clear();
         deleteDB("library-store");
-        document.cookie = `_session=;max-age=0;domain=${process.env.VUE_APP_COOKIE_DOMAIN}`;
+        document.cookie = `_session=;max-age=0;domain=${import.meta.env.VUE_APP_COOKIE_DOMAIN}`;
         this.loading = false;
         
         

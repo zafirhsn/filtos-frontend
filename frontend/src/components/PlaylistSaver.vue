@@ -17,14 +17,15 @@
     <v-row class="justify-center mb-3">
       <v-col align="center">
         <div 
-          class="rounded-pill grey lighten-2 d-inline-block px-3 py-1 ma-1 elevation-10"
+          class="rounded-pill bg-grey-lighten-2 d-inline-block px-3 py-1 ma-1 elevation-10"
           v-for="(item, index) of selected"
           :key="index"
         >
         <span class="d-inline-block align-content-center">{{item.name}}</span>
         <v-btn
           icon
-          small
+          size="small"
+          variant="text"
           class="ml-1"
           @click="deselect(item.id)"
         >
@@ -41,9 +42,8 @@
     <v-row class="justify-center">
       <v-col align="center">
         <v-btn
-          medium
-          depressed
-          class="white--text py-5 mb-5" 
+          variant="flat"
+          class="text-white mb-5" 
           color="#1DB954"
           :disabled="selectedError || !selected.length"
           @click="editPlaylist()"
@@ -54,9 +54,8 @@
             Save as Playlist
         </v-btn>
 
-        <v-btn class="py-5 mb-5 ml-3"
-          medium
-          depressed
+        <v-btn class="mb-5 ml-3"
+          variant="flat"
           color="error"
           :disabled="!selected.length"
           @click="clearSelected()"
@@ -82,11 +81,10 @@
   </v-container>
 
     <v-overlay 
-      :value="overlay"
-      class="justify-center"
-      dark="false"
+      v-model="overlay"
+      persistent
+      class="align-center justify-center"
       opacity="0.2"
-      
     >
 
     <v-card
@@ -94,17 +92,15 @@
       id="card"
     >
 
-      <v-app-bar
-        height="40px"
+      <v-toolbar
+        height="40"
         flat
         :color=css.dark
-
       >
         <v-spacer></v-spacer>
 
         <v-btn
           icon
-          medium
           @click="closeOverlay()"
         ><v-icon
           color="white"
@@ -112,7 +108,7 @@
           mdi-close-circle
           </v-icon>
         </v-btn>
-      </v-app-bar>
+      </v-toolbar>
 
       <v-container fluid>
         <v-row class="justify-center">
@@ -121,9 +117,9 @@
 
 
             <v-card-title 
-              class="justify-center ma-n2"  
+              class="d-flex justify-center text-wrap"  
             >
-              <span class="text-title black--text" id="save-title">
+              <span class="text-black" id="save-title">
                 Save {{name}}
               </span>
             </v-card-title>
@@ -131,16 +127,16 @@
             <v-card-actions>
               <v-container fluid>
                 <v-row class="justify-center">
-                  <v-col cols=12 class="text--black ma-n4">
+                  <v-col cols=12 class="pa-0">
 
                     <v-form v-model="valid">
                       <v-text-field
-                        outlined
+                        variant="outlined"
                         autofocus
-                        append-icon="mdi-pencil"
-                        background-color="white"
+                        append-inner-icon="mdi-pencil"
+                        bg-color="white"
                         color="black"
-                        class="text--black"
+                        class="mb-2"
                         label="Name"
                         v-model="name"
                         :rules=[rules.required,rules.lenName]
@@ -151,11 +147,11 @@
                     <v-col sm=10 class="text--black ma-n4"> -->
                       <v-textarea
                         counter=150
-                        outlined
-                        autogrow
-                        background-color="white"
+                        variant="outlined"
+                        auto-grow
+                        bg-color="white"
                         color="black"
-                        class="text--black"
+                        class="mb-2"
                         label="Description"
                         v-model="description"
                         placeholder="This is my playlist..."
@@ -165,10 +161,9 @@
                       </v-textarea>
 
                     <v-btn
-                      class="white--text"
-                      medium
+                      class="text-white"
                       block
-                      depressed
+                      variant="flat"
                       :disabled=!valid
                       :color=css.spotify
                       @click="savePlaylist()"
@@ -202,10 +197,10 @@
 
           <v-col v-if="saving" align="center" class="pa-0">
             <v-card-title 
-              class="justify-center ma-n2"  
+              class="d-flex justify-center text-wrap"  
               v-if="loading"
             >
-              <span class="text-subtitle-1 black--text">
+              <span class="text-subtitle-1 text-black">
                 Saving <strong> {{name}} </strong>
               </span>
             </v-card-title>
@@ -257,10 +252,13 @@
 </template>
 
 <script>
+import http from '../utils/http';
+
 export default {
   props: {
     selected: Array
   },
+  emits: ["clearSelected", "deselect"],
   data() {
     return {
       overlay: false,
@@ -329,7 +327,7 @@ export default {
         }
 
         try {
-          let res = await this.$http.post(`${process.env.VUE_APP_BACKEND_URL}/save`, data, {withCredentials: true});
+          let res = await http.post(`${import.meta.env.VUE_APP_BACKEND_URL}/save`, data);
           this.loading = false;
           this.success = true;
         } catch(e) {

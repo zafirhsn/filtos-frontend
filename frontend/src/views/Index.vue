@@ -93,14 +93,14 @@
     <v-col cols=12 sm=10 md=6 lg=4 align="center" class="px-6"> 
       <v-btn 
         @click="authorize()"
-        x-large
+        size="x-large"
         block 
-        depressed 
-        class="white--text rounded-pill custom-button" 
+        variant="flat"
+        class="text-white rounded-pill custom-button" 
         color="#1DB954" 
         height="60px"
         id="connect-button">
-        <img class="icon" src="../assets//Spotify_Icon_RGB_White.png">Connect to Spotify
+        <img class="icon" src="../assets/Spotify_Icon_RGB_White.png">Connect to Spotify
       </v-btn>  
     </v-col>
   </v-row>
@@ -109,8 +109,6 @@
 </template>
 
 <script>
-import querystring from 'query-string'
-
 export default {
   data() {
     return {
@@ -141,10 +139,10 @@ export default {
     generateAuthorizationString() {
       let state = this.generateRandomString();
       let url  = "https://accounts.spotify.com/authorize?" + 
-      querystring.stringify({
-        client_id: `${process.env.VUE_APP_CLIENT_ID}`,
+      new URLSearchParams({
+        client_id: `${import.meta.env.VUE_APP_CLIENT_ID}`,
         response_type: "code",
-        redirect_uri: `${process.env.VUE_APP_FRONTEND_URL}/home`,
+        redirect_uri: `${import.meta.env.VUE_APP_FRONTEND_URL}/home`,
         state: state,
         scope: "user-read-private user-read-email user-library-read playlist-modify-public playlist-modify-private"
       });

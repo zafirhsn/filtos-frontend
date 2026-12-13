@@ -1,10 +1,8 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
+import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import vuetify from './plugins/vuetify';
-import {routes} from './routes';
-import VueRouter from 'vue-router';
-import VueResource from 'vue-resource';
-import VueMeta from 'vue-meta';
+import { routes } from './routes';
 import Bugsnag from '@bugsnag/js';
 import BugsnagPluginVue from '@bugsnag/plugin-vue';
 
@@ -12,17 +10,24 @@ Bugsnag.start({
   apiKey: "5b9fda594cdcd91241a901fb6870b9e1",
   plugins: [new BugsnagPluginVue()]
 })
-
-const bugsnagVue = Bugsnag.getPlugin('vue');
-bugsnagVue.installVueErrorHandler(Vue);
 window.Bugsnag = Bugsnag;
 
-Vue.config.productionTip = false
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
 
-Vue.use(VueRouter);
-Vue.use(VueResource);
-Vue.use(VueMeta);
-Vue.mixin({
+// Replaces vue-meta: each route sets its own title and description
+const defaultDescription = document.querySelector('meta[name="description"]')?.getAttribute('content');
+router.afterEach((to) => {
+  document.title = to.meta.title || "Filtos";
+  document.querySelector('meta[name="description"]')
+    ?.setAttribute('content', to.meta.description || defaultDescription);
+});
+
+const app = createApp(App);
+
+app.mixin({
   data() {
     return {
       css: {
@@ -36,14 +41,7 @@ Vue.mixin({
   }
 })
 
-
-const router = new VueRouter({
-  routes,
-  mode: "history"
-})
-
-new Vue({
-  vuetify,
-  router,
-  render: h => h(App)
-}).$mount('#app')
+app.use(Bugsnag.getPlugin('vue'));
+app.use(vuetify);
+app.use(router);
+app.mount('#app');

@@ -7,12 +7,7 @@
 </template>
 
 <script>
-
-
 export default {
-  name: 'App',
-  metaInfo: {
-    title: "Filtos"
-  }
+  name: 'App'
 };
 </script>
